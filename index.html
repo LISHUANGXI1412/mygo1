@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>it's mygo · 迷途前行</title>
+<style>
+/* ========== CSS Variables ========== */
+:root {
+  --bg-deep: #0a0a1a;
+  --bg-mid: #0f1123;
+  --bg-card: rgba(255,255,255,0.04);
+  --accent-cyan: #00e5ff;
+  --accent-gold: #ffd54f;
+  --accent-purple: #a78bfa;
+  --text-primary: #e8e8f0;
+  --text-secondary: #9898b0;
+  --glass-border: rgba(255,255,255,0.08);
+  --glass-bg: rgba(255,255,255,0.03);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Stars Background ========== */
+.stars-container {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: twinkle var(--dur) ease-in-out infinite;
+  animation-delay: var(--delay);
+  opacity: 0;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.6); }
+}
+
+/* ========== Navbar ========== */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 24px; height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(10,10,26,0.75);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--glass-border);
+  transition: background var(--transition), box-shadow var(--transition);
+}
+.navbar.scrolled {
+  background: rgba(10,10,26,0.92);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none; color: var(--text-primary);
+}
+.logo-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 900; color: #0a0a1a;
+  box-shadow: 0 0 24px rgba(0,229,255,0.25);
+}
+.logo-text { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+.logo-text span { color: var(--accent-cyan); }
+.nav-links { display: flex; gap: 8px; list-style: none; }
+.nav-links a {
+  color: var(--text-secondary); text-decoration: none;
+  padding: 8px 16px; border-radius: 8px; font-size: 14px;
+  font-weight: 500; transition: all var(--transition);
+}
+.nav-links a:hover { color: var(--accent-cyan); background: rgba(255,255,255,0.05); }
+.menu-toggle {
+  display: none; background: none; border: none; color: var(--text-primary);
+  font-size: 24px; cursor: pointer; padding: 8px;
+}
+
+/* ========== Hero ========== */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  padding: 100px 24px 60px;
+}
+.hero-badge {
+  display: inline-block; padding: 6px 20px; border-radius: 50px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  font-size: 13px; color: var(--accent-cyan); margin-bottom: 28px;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(40px, 8vw, 80px); font-weight: 900;
+  background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-purple) 50%, var(--accent-gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16px; line-height: 1.2;
+}
+.hero h2 {
+  font-size: clamp(20px, 3vw, 28px); font-weight: 400;
+  color: var(--text-secondary); margin-bottom: 40px;
+  max-width: 600px;
+}
+.hero-cta {
+  display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+}
+.btn-primary, .btn-outline {
+  padding: 14px 32px; border-radius: 50px; font-size: 15px;
+  font-weight: 600; text-decoration: none; transition: all var(--transition);
+  cursor: pointer; display: inline-block;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  color: #0a0a1a; border: none;
+  box-shadow: 0 4px 24px rgba(0,229,255,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 36px rgba(0,229,255,0.45); }
+.btn-outline {
+  background: transparent; color: var(--text-primary);
+  border: 1.5px solid var(--glass-border);
+}
+.btn-outline:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.scroll-indicator {
+  position: absolute; bottom: 32px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  animation: float 2.5s ease-in-out infinite;
+}
+.scroll-indicator span { font-size: 12px; color: var(--text-secondary); letter-spacing: 2px; }
+.scroll-indicator .arrow {
+  width: 24px; height: 24px;
+  border-right: 2px solid var(--text-secondary);
+  border-bottom: 2px solid var(--text-secondary);
+  transform: rotate(45deg);
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(10px); }
+}
+
+/* ========== Section Common ========== */
+.section {
+  position: relative; z-index: 1;
+  padding: 80px 24px; max-width: 1200px; margin: 0 auto;
+}
+.section-label {
+  font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent-cyan); margin-bottom: 12px;
+}
+.section-title {
+  font-size: clamp(28px, 5vw, 44px); font-weight: 800;
+  margin-bottom: 16px; line-height: 1.2;
+}
+.section-desc {
+  font-size: 16px; color: var(--text-secondary); max-width: 600px;
+  margin-bottom: 48px;
+}
+
+/* ========== Vision ========== */
+.vision-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.vision-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 36px 28px;
+  transition: all var(--transition); position: relative; overflow: hidden;
+}
+.vision-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  opacity: 0; transition: opacity var(--transition);
+}
+.vision-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255,255,255,0.15);
+  box-shadow: var(--shadow-lg);
+}
+.vision-card:hover::before { opacity: 1; }
+.vision-icon { font-size: 36px; margin-bottom: 16px; display: block; }
+.vision-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+.vision-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+
+/* ========== Team ========== */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px;
+}
+.member-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 32px 20px 28px;
+  text-align: center; transition: all var(--transition);
+}
+.member-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(255,255,255,0.15);
+}
+.member-avatar {
+  width: 88px; height: 88px; border-radius: 50%;
+  margin: 0 auto 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 800; color: white;
+  box-shadow: 0 8px 32px rgba(167,139,250,0.3);
+}
+.member-card h4 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.member-role { font-size: 13px; color: var(--accent-cyan); margin-bottom: 10px; font-weight: 500; }
+.member-bio { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.member-socials { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+.member-socials a {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,0.06); display: flex; align-items: center;
+  justify-content: center; color: var(--text-secondary); text-decoration: none;
+  font-size: 14px; transition: all var(--transition);
+}
+.member-socials a:hover { background: var(--accent-cyan); color: #0a0a1a; }
+
+/* ========== Rules ========== */
+.rules-container {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+}
+.rule-item {
+  display: flex; gap: 18px; padding: 24px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md); transition: all var(--transition);
+}
+.rule-item:hover {
+  border-color: rgba(255,255,255,0.15);
+  transform: translateX(4px);
+}
+.rule-num {
+  flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800; color: #0a0a1a;
+}
+.rule-content h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.rule-content p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ========== Footer ========== */
+.footer {
+  position: relative; z-index: 1;
+  text-align: center; padding: 48px 24px;
+  border-top: 1px solid var(--glass-border);
+  color: var(--text-secondary); font-size: 13px;
+}
+.footer-logo { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.footer-logo span { color: var(--accent-cyan); }
+.footer-links {
+  display: flex; gap: 20px; justify-content: center;
+  margin: 16px 0; flex-wrap: wrap;
+}
+.footer-links a {
+  color: var(--text-secondary); text-decoration: none;
+  transition: color var(--transition);
+}
+.footer-links a:hover { color: var(--accent-cyan); }
+
+/* ========== Animations (Intersection Observer) ========== */
+.fade-up {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+/* ========== Responsive ========== */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex; flex-direction: column;
+    position: absolute; top: 64px; left: 0; right: 0;
+    background: rgba(10,10,26,0.96); backdrop-filter: blur(20px);
+    padding: 16px; gap: 4px; border-bottom: 1px solid var(--glass-border);
+  }
+  .nav-links.open a { padding: 12px 16px; font-size: 15px; }
+  .menu-toggle { display: block; }
+  .section { padding: 60px 20px; }
+  .team-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+  .rules-container { grid-template-columns: 1fr; }
+  .hero { padding: 80px 20px 60px; }
+}
+
+@media (max-width: 480px) {
+  .team-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .member-card { padding: 20px 12px; }
+  .member-avatar { width: 64px; height: 64px; font-size: 24px; }
+  .vision-grid { grid-template-columns: 1fr; }
+}
+
+/* ========== Back to Top ========== */
+.back-to-top {
+  position: fixed; bottom: 28px; right: 28px; z-index: 90;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  color: #0a0a1a; border: none; font-size: 20px; cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0,229,255,0.3);
+  opacity: 0; transform: translateY(20px); pointer-events: none;
+  transition: all var(--transition);
+}
+.back-to-top.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.back-to-top:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,229,255,0.5); }
+</style>
+</head>
+<body>
+
+<!-- Stars Background -->
+<div class="stars-container" id="starsContainer"></div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <a href="#" class="nav-logo">
+    <img src="assets/logo.png" alt="mygo logo" class="logo-icon" style="object-fit:contain;border-radius:12px;">
+    <div class="logo-text">it's <span>mygo</span></div>
+  </a>
+  <button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#hero">首页</a></li>
+    <li><a href="#vision">愿景</a></li>
+    <li><a href="#team">成员</a></li>
+    <li><a href="#rules">规则</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div class="hero-badge">✦ 迷途前行 · 向阳奔赴 ✦</div>
+  <h1>it's mygo</h1>
+  <h2>不畏迷茫，迷茫着也要砥砺前行。<br><small style="font-size:0.6em;color:#9898b0;">Fear no confusion, keep forging ahead even lost.</small></h2>
+  <div class="hero-cta">
+    <a href="#team" class="btn-primary">认识团队</a>
+    <a href="#rules" class="btn-outline">查看规则</a>
+  </div>
+  <div class="scroll-indicator">
+    <span>向下滚动</span>
+    <div class="arrow"></div>
+  </div>
+</section>
+
+<!-- Vision -->
+<section class="section fade-up" id="vision">
+  <p class="section-label">Our Vision</p>
+  <h2 class="section-title">团队愿景</h2>
+  <p class="section-desc">以迷途为征途，以同行为星光。不惧未知与迷茫，在探索中沉淀，在协作中成长。</p>
+  <div class="vision-grid">
+    <div class="vision-card">
+      <span class="vision-icon">🧭</span>
+      <h3>无畏探索</h3>
+      <p>接纳未知与迷茫，不惧前路未知、不畏试错失败，在探索之路上大胆尝试、勇敢前行。</p>
+    </div>
+    <div class="vision-card">
+      <span class="vision-icon">🤝</span>
+      <h3>羁绊同心</h3>
+      <p>彼此陪伴、相互支撑，个体或许会迷茫，但团队始终同心同向，以集体力量冲破困境。</p>
+    </div>
+    <div class="vision-card">
+      <span class="vision-icon">⭐</span>
+      <h3>坚守初心</h3>
+      <p>保持本心、笃定信念，不困于迷茫、不怠于前行，稳步深耕、踏实进取。</p>
+    </div>
+    <div class="vision-card">
+      <span class="vision-icon">🌻</span>
+      <h3>向阳成长</h3>
+      <p>以积极心态接纳未知，在迷茫中沉淀、在试错中进步，不断突破自我、迭代成长。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section class="section fade-up" id="team">
+  <p class="section-label">Our Team</p>
+  <h2 class="section-title">团队成员</h2>
+  <p class="section-desc">五位追光者，结伴前行。纵然迷途，亦不止步。</p>
+  <div class="team-grid">
+    <div class="member-card">
+      <div class="member-avatar" style="background:linear-gradient(135deg,#0d1b3e,#4fc3f7)">尤</div>
+      <h4>尤乐凡</h4>
+      <p class="member-role">组长 · 2025141530174</p>
+      <p class="member-bio">统筹全局，把控项目方向与进度，协调团队高效协作。</p>
+      <div class="member-socials">
+        <a href="#" title="GitHub">⌂</a>
+        <a href="#" title="邮箱">✉</a>
+      </div>
+    </div>
+    <div class="member-card">
+      <div class="member-avatar" style="background:linear-gradient(135deg,#0d2137,#64b5f6)">郭</div>
+      <h4>郭一铭</h4>
+      <p class="member-role">技术支持 · 2025141530193</p>
+      <p class="member-bio">技术架构与难题攻关，保障系统稳定高效运行。</p>
+      <div class="member-socials">
+        <a href="#" title="GitHub">⌂</a>
+        <a href="#" title="邮箱">✉</a>
+      </div>
+    </div>
+    <div class="member-card">
+      <div class="member-avatar" style="background:linear-gradient(135deg,#0d2a4a,#90caf9)">阳</div>
+      <h4>阳佳澄</h4>
+      <p class="member-role">成员 · 2025141530151</p>
+      <p class="member-bio">前端开发与交互设计，追求极致用户体验与视觉表现。</p>
+      <div class="member-socials">
+        <a href="#" title="GitHub">⌂</a>
+        <a href="#" title="邮箱">✉</a>
+      </div>
+    </div>
+    <div class="member-card">
+      <div class="member-avatar" style="background:linear-gradient(135deg,#0d3460,#42a5f5)">刘</div>
+      <h4>刘雨欣</h4>
+      <p class="member-role">成员 · 2025141530170</p>
+      <p class="member-bio">后端开发与数据处理，专注代码质量与性能优化。</p>
+      <div class="member-socials">
+        <a href="#" title="GitHub">⌂</a>
+        <a href="#" title="邮箱">✉</a>
+      </div>
+    </div>
+    <div class="member-card">
+      <div class="member-avatar" style="background:linear-gradient(135deg,#0d3b6e,#bbdefb)">李</div>
+      <h4>李京云</h4>
+      <p class="member-role">成员 · 2025141530192</p>
+      <p class="member-bio">测试与文档管理，保障产品质量，沉淀团队知识。</p>
+      <div class="member-socials">
+        <a href="#" title="GitHub">⌂</a>
+        <a href="#" title="邮箱">✉</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Rules -->
+<section class="section fade-up" id="rules">
+  <p class="section-label">Team Rules</p>
+  <h2 class="section-title">内部管理规则与约定</h2>
+  <p class="section-desc">无规矩不成方圆。这些约定保障我们高效协作、彼此尊重、共同进步。</p>
+  <div class="rules-container">
+    <div class="rule-item">
+      <div class="rule-num">01</div>
+      <div class="rule-content">
+        <h4>每日站会</h4>
+        <p>每天实训结束之后，同步当日工作计划与遇到的问题，及时沟通、快速响应。</p>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-num">02</div>
+      <div class="rule-content">
+        <h4>周例会</h4>
+        <p>每周五实训结束之后，总结本周工作成果，规划下周任务安排，确保全员步调一致。</p>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-num">03</div>
+      <div class="rule-content">
+        <h4>工作沟通</h4>
+        <p>使用团队协作工具进行日常沟通，重要事项必须文字留痕，确保信息可追溯、可复盘。</p>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-num">04</div>
+      <div class="rule-content">
+        <h4>反馈机制</h4>
+        <p>遇到问题及时反馈，不拖延、不隐瞒。建立透明、高效的团队沟通氛围。</p>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-num">05</div>
+      <div class="rule-content">
+        <h4>任务管理</h4>
+        <p>由组长统一分配任务，成员也可主动认领。按时、按质、按量完成，提交前自行检查复核。</p>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-num">06</div>
+      <div class="rule-content">
+        <h4>延期处理</h4>
+        <p>预计无法按时完成需提前24小时报备，说明原因及调整方案，确保不影响整体项目进度。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-logo">it's <span>mygo</span> · 迷途前行</div>
+  <p>暑期实训项目 · 2026 · 以迷途为征途，以同行为星光</p>
+  <div class="footer-links">
+    <a href="#hero">首页</a>
+    <a href="#vision">愿景</a>
+    <a href="#team">成员</a>
+    <a href="#rules">规则</a>
+  </div>
+  <p style="margin-top:12px;font-size:12px;color:rgba(255,255,255,0.3);">
+    Designed &amp; Built with ❤️ by it's mygo
+  </p>
+</footer>
+
+<!-- Back to Top -->
+<button class="back-to-top" id="backToTop" aria-label="回到顶部">↑</button>
+
+<script>
+/* ========== Generate Stars ========== */
+(function() {
+  var container = document.getElementById('starsContainer');
+  var count = 120;
+  var frag = document.createDocumentFragment();
+  for (var i = 0; i < count; i++) {
+    var star = document.createElement('div');
+    star.className = 'star';
+    var size = Math.random() * 2.5 + 1;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.setProperty('--dur', (Math.random() * 4 + 3) + 's');
+    star.style.setProperty('--delay', (Math.random() * 5) + 's');
+    frag.appendChild(star);
+  }
+  container.appendChild(frag);
+})();
+
+/* ========== Navbar Scroll Effect ========== */
+(function() {
+  var navbar = document.getElementById('navbar');
+  var backToTop = document.getElementById('backToTop');
+  window.addEventListener('scroll', function() {
+    var y = window.scrollY;
+    if (y > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+    if (y > 400) backToTop.classList.add('show');
+    else backToTop.classList.remove('show');
+  });
+  backToTop.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+
+/* ========== Mobile Menu ========== */
+(function() {
+  var toggle = document.getElementById('menuToggle');
+  var links = document.getElementById('navLinks');
+  toggle.addEventListener('click', function() {
+    links.classList.toggle('open');
+    toggle.textContent = links.classList.contains('open') ? '\u2715' : '\u2630';
+  });
+  links.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      links.classList.remove('open');
+      toggle.textContent = '\u2630';
+    });
+  });
+})();
+
+/* ========== Fade-Up on Scroll (Intersection Observer) ========== */
+(function() {
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(function(el) {
+    observer.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>
